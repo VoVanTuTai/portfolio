@@ -3,7 +3,6 @@ import type { NavigateHandler } from "@/types";
 import { pageTitles } from "@/data/lessons/learning-path";
 import { RouteLoader } from "@/components/RouteLoader";
 
-const PortfolioPage = lazy(() => import("@/features/portfolio/PortfolioPage"));
 const KnowledgeHubPage = lazy(() => import("@/features/knowledge/KnowledgeHubPage"));
 const ProgrammingLanguagesPage = lazy(
   () => import("@/features/knowledge/ProgrammingLanguagesPage"),
@@ -26,7 +25,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (pathname === "/studio" || pathname.startsWith("/studio/")) {
+    if (pathname === "/" || pathname === "/studio" || pathname.startsWith("/studio/")) {
       document.title = "Systems Studio — Vo Van Tu Tai | Interactive Engineering Course";
       return;
     }
@@ -42,8 +41,8 @@ export function App() {
   };
 
   const renderPage = () => {
-    if (pathname === "/studio" || pathname.startsWith("/studio/")) {
-      return <Portfolio3ColumnPage navigate={navigate} />;
+    if (pathname === "/" || pathname === "/studio" || pathname.startsWith("/studio/")) {
+      return <Portfolio3ColumnPage />;
     }
     if (pathname === "/knowledge") return <KnowledgeHubPage navigate={navigate} />;
     if (pathname === "/knowledge/programming-languages") {
@@ -57,7 +56,7 @@ export function App() {
     if (pathname === "/knowledge/business-analysis") {
       return <BusinessAnalysisPage navigate={navigate} />;
     }
-    return <PortfolioPage navigate={navigate} />;
+    return <Portfolio3ColumnPage />;
   };
 
   return <Suspense fallback={<RouteLoader />}>{renderPage()}</Suspense>;

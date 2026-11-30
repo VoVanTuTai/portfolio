@@ -459,6 +459,27 @@ const NETWORK_CONNECTIONS: NetworkConnection[] = [
   { id: "feeder-vca-cmu", from: "hub-vca", to: "hub-cmu", type: "feeder", label: "Cần Thơ -> Cà Mau", pathD: "M 450 690 L 410 730" },
 ];
 
+/* Geographic presentation coordinates using the same equirectangular transform
+   as the verified country-boundary geometry below. */
+const PHYSICAL_HUB_POINTS: Record<string, readonly [number, number]> = {
+  "hub-han": [352, 213], "hub-bnh": [363, 203], "hub-hph": [397, 224], "hub-qnh": [417, 218],
+  "hub-tha": [348, 291], "hub-vii": [344, 362], "hub-hue": [441, 501], "hub-dad": [469, 528],
+  "hub-qng": [505, 587], "hub-plk": [458, 659], "hub-qnh-bd": [526, 671], "hub-bmt": [464, 741],
+  "hub-nha": [524, 767], "hub-pth": [474, 851], "hub-bdg": [398, 846], "hub-bho": [404, 849],
+  "hub-sgn": [398, 861], "hub-vtu": [419, 887], "hub-lan": [382, 872], "hub-tgg": [379, 887],
+  "hub-vca": [348, 908], "hub-cmu": [314, 961],
+};
+
+function getPhysicalRoute(connection: NetworkConnection) {
+  const [fromX, fromY] = PHYSICAL_HUB_POINTS[connection.from] || [0, 0];
+  const [toX, toY] = PHYSICAL_HUB_POINTS[connection.to] || [0, 0];
+  const midX = (fromX + toX) / 2;
+  const midY = (fromY + toY) / 2;
+  const direction = toY >= fromY ? 1 : -1;
+  const bend = connection.type === "highland" ? -24 : connection.type === "trunk" ? 16 : 9;
+  return `M ${fromX} ${fromY} Q ${midX + bend} ${midY - direction * 8} ${toX} ${toY}`;
+}
+
 export function NexusVietnamMap25dSimulator({ lang, onSelectConcept }: NexusVietnamMap25dSimulatorProps) {
   const [isPlaying, setIsPlaying] = useState(true);
   const [activeHubId, setActiveHubId] = useState<string>("hub-sgn");
@@ -629,7 +650,7 @@ export function NexusVietnamMap25dSimulator({ lang, onSelectConcept }: NexusViet
         }}
       >
         <svg
-          viewBox="0 0 1040 780"
+          viewBox="0 0 920 1140"
           style={{ width: "100%", height: "auto", display: "block" }}
         >
           <defs>
@@ -704,55 +725,83 @@ export function NexusVietnamMap25dSimulator({ lang, onSelectConcept }: NexusViet
           </defs>
 
           {/* Blueprint Grid Lines (Soft Contrast) */}
-          <g stroke="rgba(148, 163, 184, 0.28)" strokeWidth="0.9" strokeDasharray="4 4">
-            {Array.from({ length: 18 }).map((_, i) => (
-              <line key={`light-gx-${i}`} x1={i * 60} y1="0" x2={i * 60} y2="780" />
+          <g stroke="rgba(148, 163, 184, 0.24)" strokeWidth="0.9" strokeDasharray="4 4">
+            {Array.from({ length: 16 }).map((_, i) => (
+              <line key={`light-gx-${i}`} x1={i * 60} y1="0" x2={i * 60} y2="1140" />
             ))}
-            {Array.from({ length: 14 }).map((_, i) => (
-              <line key={`light-gy-${i}`} x1="0" y1={i * 58} x2="1040" y2={i * 58} />
+            {Array.from({ length: 20 }).map((_, i) => (
+              <line key={`light-gy-${i}`} x1="0" y1={i * 58} x2="920" y2={i * 58} />
             ))}
           </g>
 
-          {/* S-Shaped Vietnam Geographic Landmass (Spacious & Clean) */}
+          {/* Faint regional context, matching the reference map's geographic framing. */}
+          <g fill="none" stroke="rgba(148, 163, 184, 0.3)" strokeWidth="1.2">
+            <path d="M 35 92 L 180 65 L 248 85 M 52 294 L 172 355 L 275 470 M 48 750 L 200 710 L 252 830 M 44 1030 L 190 1050 L 224 1087" />
+            <path d="M 595 55 L 760 72 L 792 250" />
+          </g>
+          <g fill="rgba(71,85,105,.55)" fontFamily="var(--studio-font-mono)" fontWeight="800" fontSize="10" letterSpacing=".12em">
+            <text x="596" y="48">TRUNG QUỐC · CHINA</text><text x="96" y="435">LÀO · LAOS</text>
+            <text x="75" y="754">CAMPUCHIA · CAMBODIA</text><text x="65" y="1110">VỊNH THÁI LAN</text>
+          </g>
+
+          {/* Vietnam mainland — coordinate trace from the VNM country boundary
+              (johan/world.geo.json), projected into this SVG canvas. */}
           <path
-            d="M 330 35 
-               C 420 25, 520 45, 600 85
-               C 650 120, 590 170, 500 220
-               C 460 250, 520 280, 570 310
-               C 650 340, 750 390, 770 470
-               C 770 540, 700 590, 650 635
-               C 580 680, 480 745, 390 760
-               C 360 735, 400 680, 440 645
-               C 490 610, 540 565, 540 500
-               C 540 435, 480 375, 420 315
-               C 360 255, 350 185, 310 115
-               Z"
+            d="M 471.3 180.7 L 399.2 234.6 L 354.2 294.1 L 342.3 337.8 L 383.6 404.2 L 434.1 486.6 L 483.2 525.5 L 516.0 576.1 L 540.7 692.7 L 533.4 803.5 L 488.4 845.0 L 426.5 885.5 L 382.5 938.1 L 315.1 996.7 L 295.5 956.3 L 310.7 913.6 L 270.7 877.8 L 317.4 852.5 L 374.1 847.9 L 350.4 809.7 L 441.1 761.3 L 447.8 685.8 L 435.3 643.7 L 445.1 580.8 L 431.5 536.3 L 390.6 492.4 L 356.6 436.9 L 311.7 362.5 L 247.0 324.8 L 262.5 302.1 L 297.0 285.6 L 276.1 230.7 L 209.6 230.2 L 185.4 173.0 L 153.8 123.2 L 182.8 107.8 L 225.8 108.2 L 278.4 100.9 L 324.4 67.3 L 350.4 91.0 L 399.8 102.5 L 391.2 138.8 L 416.9 164.4 L 471.3 180.7 Z"
             fill="url(#vnMapLandGradLight)"
             stroke="#93c5fd"
             strokeWidth="2.5"
           />
 
+          {/* Nearshore islands */}
+          <g fill="url(#vnMapLandGradLight)" stroke="#60a5fa" strokeWidth="1.25">
+            <path d="M 538 245 l 8 -4 7 5 -3 7 -9 1 z" /><circle cx="565" cy="284" r="3.5" />
+            <path d="M 186 918 q 10 -16 18 -4 q 6 12 -5 25 q -15 -4 -13 -21 z" />
+            <path d="M 448 1031 l 7 -5 6 7 -5 8 -8 -2 z" />
+          </g>
+
+          {/* Hoàng Sa inset: deliberately enlarged for legibility at this scale. */}
+          <ellipse cx="712" cy="470" rx="128" ry="94" fill="rgba(255,255,255,.54)" stroke="rgba(220,38,38,.44)" strokeWidth="1.4" strokeDasharray="5 5" />
+          <g aria-label="Hoàng Sa archipelago" fill="#bfdbfe" stroke="#2563eb" strokeWidth="1.1">
+            <ellipse cx="665" cy="430" rx="15" ry="7" /><ellipse cx="704" cy="447" rx="11" ry="6" />
+            <ellipse cx="751" cy="427" rx="13" ry="6" /><ellipse cx="684" cy="489" rx="12" ry="6" />
+            <ellipse cx="735" cy="505" rx="16" ry="7" /><ellipse cx="781" cy="472" rx="11" ry="5" />
+          </g>
+          <path d="M 463 510 C 528 480, 561 465, 584 458" fill="none" stroke="#60a5fa" strokeWidth="1" strokeDasharray="3 4" />
+          <text x="629" y="391" fontFamily="var(--studio-font-mono)" fontSize="10" fontWeight="900" fill="#b91c1c" letterSpacing=".08em">QUẦN ĐẢO HOÀNG SA</text>
+
+          {/* Trường Sa inset */}
+          <ellipse cx="725" cy="827" rx="153" ry="170" fill="rgba(255,255,255,.54)" stroke="rgba(220,38,38,.44)" strokeWidth="1.4" strokeDasharray="5 5" />
+          <g aria-label="Trường Sa archipelago" fill="#dbeafe" stroke="#2563eb" strokeWidth="1.1">
+            <ellipse cx="683" cy="720" rx="13" ry="6" /><ellipse cx="740" cy="744" rx="15" ry="7" />
+            <ellipse cx="785" cy="790" rx="12" ry="6" /><ellipse cx="658" cy="812" rx="13" ry="6" />
+            <ellipse cx="720" cy="842" rx="15" ry="7" /><ellipse cx="795" cy="866" rx="12" ry="6" />
+            <ellipse cx="675" cy="910" rx="13" ry="6" /><ellipse cx="755" cy="941" rx="15" ry="7" />
+          </g>
+          <path d="M 498 715 C 550 738, 566 755, 574 774" fill="none" stroke="#60a5fa" strokeWidth="1" strokeDasharray="3 4" />
+          <text x="644" y="668" fontFamily="var(--studio-font-mono)" fontSize="10" fontWeight="900" fill="#b91c1c" letterSpacing=".08em">QUẦN ĐẢO TRƯỜNG SA</text>
+
           {/* East Sea Watermark Labels */}
           <text
-            x="810"
-            y="330"
+            x="595"
+            y="610"
             fontFamily="var(--studio-font-mono)"
             fontSize="14.5"
             fontWeight="900"
             fill="rgba(14, 116, 144, 0.22)"
             letterSpacing="0.25em"
           >
-            BIỂN ĐÔNG (EAST SEA)
+            BIỂN ĐÔNG · EAST SEA
           </text>
           <text
-            x="810"
-            y="355"
+            x="650"
+            y="630"
             fontFamily="var(--studio-font-mono)"
             fontSize="11"
             fontWeight="750"
             fill="rgba(14, 116, 144, 0.18)"
           >
-            Quần Đảo Hoàng Sa & Trường Sa (Việt Nam)
+            VIETNAM ISLAND GROUPS
           </text>
 
           {/* 3. ROAD FREIGHT CONNECTIONS WITH DIRECTIONAL ARROWS */}
@@ -760,6 +809,7 @@ export function NexusVietnamMap25dSimulator({ lang, onSelectConcept }: NexusViet
             {filteredConnections.map((conn) => {
               const isHighland = conn.type === "highland";
               const isTrunk = conn.type === "trunk";
+              const routePath = getPhysicalRoute(conn);
 
               const strokeColor = isHighland ? "#d97706" : isTrunk ? "#0284c7" : "#059669";
               const arrowMarker = isHighland
@@ -772,7 +822,7 @@ export function NexusVietnamMap25dSimulator({ lang, onSelectConcept }: NexusViet
                 <g key={conn.id}>
                   {/* Connection Line */}
                   <path
-                    d={conn.pathD}
+                    d={routePath}
                     fill="none"
                     stroke={strokeColor}
                     strokeWidth={isTrunk ? "2.4" : "1.8"}
@@ -790,7 +840,7 @@ export function NexusVietnamMap25dSimulator({ lang, onSelectConcept }: NexusViet
                       strokeWidth="1.2"
                     >
                       <animateMotion
-                        path={conn.pathD}
+                        path={routePath}
                         dur={isTrunk ? "4.8s" : "6.2s"}
                         repeatCount="indefinite"
                       />
@@ -807,34 +857,35 @@ export function NexusVietnamMap25dSimulator({ lang, onSelectConcept }: NexusViet
             const isMega = hub.category === "mega";
             const size = isMega ? 24 : 15;
             const height = isMega ? 20 : 12;
+            const [mapX, mapY] = PHYSICAL_HUB_POINTS[hub.id] || [hub.x, hub.y];
 
             // Compute label coordinates based on labelPos
-            let labelX = hub.x;
-            let labelY = hub.y;
+            let labelX = mapX;
+            let labelY = mapY;
             let textAnchor: "start" | "end" | "middle" = "start";
 
             if (hub.labelPos === "left") {
-              labelX = hub.x - size - 8;
-              labelY = hub.y - height * 0.5;
+              labelX = mapX - size - 8;
+              labelY = mapY - height * 0.5;
               textAnchor = "end";
             } else if (hub.labelPos === "right") {
-              labelX = hub.x + size + 8;
-              labelY = hub.y - height * 0.5;
+              labelX = mapX + size + 8;
+              labelY = mapY - height * 0.5;
               textAnchor = "start";
             } else if (hub.labelPos === "top") {
-              labelX = hub.x;
-              labelY = hub.y - height * 2 - 8;
+              labelX = mapX;
+              labelY = mapY - height * 2 - 8;
               textAnchor = "middle";
             } else {
-              labelX = hub.x;
-              labelY = hub.y + 22;
+              labelX = mapX;
+              labelY = mapY + 22;
               textAnchor = "middle";
             }
 
             return (
               <g
                 key={hub.id}
-                transform={`translate(${hub.x}, ${hub.y})`}
+                transform={`translate(${mapX}, ${mapY})`}
                 onClick={() => {
                   setActiveHubId(hub.id);
                   onSelectConcept?.({
@@ -933,8 +984,8 @@ Cấp độ mạng lưới: ${hub.category === "mega" ? "Mega Sortation Tier-1" 
 
                 {/* High-Contrast Legible Label */}
                 <text
-                  x={labelX - hub.x}
-                  y={labelY - hub.y}
+                  x={labelX - mapX}
+                  y={labelY - mapY}
                   textAnchor={textAnchor}
                   fontFamily="var(--studio-font-sans, system-ui)"
                   fontSize={isMega ? "12" : "10"}
@@ -946,8 +997,8 @@ Cấp độ mạng lưới: ${hub.category === "mega" ? "Mega Sortation Tier-1" 
 
                 {/* Capacity Tag */}
                 <text
-                  x={labelX - hub.x}
-                  y={labelY - hub.y + 12}
+                  x={labelX - mapX}
+                  y={labelY - mapY + 12}
                   textAnchor={textAnchor}
                   fontFamily="var(--studio-font-mono, monospace)"
                   fontSize="8.5"

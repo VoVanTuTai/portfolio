@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Language, NavigateHandler } from "@/types";
+import type { Language } from "@/types";
 import {
   allPortfolioItems,
   portfolioTreeFolders,
@@ -17,11 +17,7 @@ import { StudioToast } from "./StudioToast";
 import { StudioTechBackground } from "./StudioTechBackground";
 import styles from "@/features/knowledge/studio/StudioLayout.module.css";
 
-interface Portfolio3ColumnPageProps {
-  navigate?: NavigateHandler;
-}
-
-export function Portfolio3ColumnPage({ navigate }: Portfolio3ColumnPageProps) {
+export function Portfolio3ColumnPage() {
   // 1. Language State
   const [lang, setLang] = useState<Language>(() => {
     if (typeof window !== "undefined") {
@@ -48,13 +44,14 @@ export function Portfolio3ColumnPage({ navigate }: Portfolio3ColumnPageProps) {
         const found = allPortfolioItems.find((i) => i.slug === queryItem);
         if (found) return found.slug;
       }
-      const hash = window.location.hash.replace("#", "").trim();
+      const rawHash = window.location.hash.replace("#", "").trim();
+      const hash = rawHash === "touris-overview" ? "tourist-overview" : rawHash;
       if (hash) {
         const found = allPortfolioItems.find((i) => i.slug === hash);
         if (found) return found.slug;
       }
     }
-    return "nexus-overview";
+    return "ho-so-nang-luc";
   });
 
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
@@ -71,7 +68,8 @@ export function Portfolio3ColumnPage({ navigate }: Portfolio3ColumnPageProps) {
   // Sync hash changes from browser back/forward buttons
   useEffect(() => {
     const handleHashChange = () => {
-      const hash = window.location.hash.replace("#", "").trim();
+      const rawHash = window.location.hash.replace("#", "").trim();
+      const hash = rawHash === "touris-overview" ? "tourist-overview" : rawHash;
       if (hash) {
         const found = allPortfolioItems.find((i) => i.slug === hash);
         if (found) {
@@ -180,7 +178,6 @@ export function Portfolio3ColumnPage({ navigate }: Portfolio3ColumnPageProps) {
           }
         }}
         onSelectProfile={() => handleSelectItem("ho-so-nang-luc")}
-        navigate={navigate}
       />
 
       {/* 2. Workspace 3-Column Grid */}
