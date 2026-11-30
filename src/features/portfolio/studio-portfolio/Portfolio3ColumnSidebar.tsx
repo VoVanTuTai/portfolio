@@ -360,7 +360,8 @@ export function Portfolio3ColumnSidebar({
                   }}
                 >
                   {folder.items.map((item: PortfolioItem) => {
-                    const hasChildren = item.children && item.children.length > 0;
+                    const isDeferredProject = item.id === "item-cab" || item.id === "item-tourist";
+                    const hasChildren = Boolean(item.children && item.children.length > 0 && !isDeferredProject);
                     const isSubOpen = Boolean(openSubFolders[item.id]);
                     const isChildActive = Boolean(item.children?.some((c) => c.slug === activeItemSlug));
                     const isCurrent = item.slug === activeItemSlug;
@@ -440,7 +441,7 @@ export function Portfolio3ColumnSidebar({
                                 flexShrink: 0,
                               }}
                             >
-                              {item.children.length}
+                              {item.children.filter((child) => child.slug !== "nexus-exceptions-rto").length}
                             </span>
                           </button>
 
@@ -458,7 +459,7 @@ export function Portfolio3ColumnSidebar({
                                 marginBottom: "4px",
                               }}
                             >
-                              {item.children.map((child: PortfolioItem) => {
+                              {item.children.filter((child) => child.slug !== "nexus-exceptions-rto").map((child: PortfolioItem) => {
                                 const isCurrentChild = child.slug === activeItemSlug;
                                 return (
                                   <button
@@ -572,8 +573,8 @@ export function Portfolio3ColumnSidebar({
                           textAlign: "left",
                           flexShrink: 0,
                         }}
-                        onClick={() => {
-                          onSelectItem(item.slug);
+                            onClick={() => {
+                              onSelectItem(item.slug);
                           if (onCloseDrawer) onCloseDrawer();
                         }}
                       >

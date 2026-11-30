@@ -681,6 +681,70 @@
   flex-direction: column;
 }
 
+/* Visual-first portfolio stage: evidence, diagrams and direct actions. */
+.visualStageHeader { display: flex; align-items: end; justify-content: space-between; gap: 16px; }
+.visualStageHeader .lessonHeading { max-width: 780px; font-size: clamp(22px, 2.55vw, 32px); }
+.visualStageHeader .breadcrumbRow { display: flex; align-items: center; gap: 7px; }
+.visualHeaderPulse { width: 6px; height: 6px; border-radius: 999px; background: #22c55e; box-shadow: 0 0 0 4px rgba(34, 197, 94, .14); animation: visualPulse 2s ease-in-out infinite; }
+.visualCanvasToolbar { position: absolute; right: 14px; top: 14px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border: 1px solid #bfdbfe; border-radius: 999px; background: rgba(255,255,255,.88); color: #1d4ed8; font: 800 9px var(--studio-font-mono, monospace); letter-spacing: .08em; }
+.visualStory { width: 100%; padding: clamp(14px, 2vw, 22px); display: flex; flex-direction: column; gap: 16px; }
+.visualProfileGrid, .visualProjectHeader, .visualGenericHeader { display: grid; grid-template-columns: minmax(180px,.72fr) minmax(0,1.28fr); gap: 16px; align-items: stretch; }
+.visualPortraitCard, .visualImageFrame { min-height: 180px; position: relative; overflow: hidden; border: 1px solid #bfdbfe; border-radius: 14px; background: #e0f2fe; }
+.visualPortraitCard::after, .visualImageFrame::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg,transparent 45%,rgba(37,99,235,.22)); pointer-events: none; }
+.visualPortraitCard img, .visualImageFrame img, .visualGenericHeader > img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.visualPortraitCard img { object-position: center 25%; }
+.visualLiveDot, .visualImageFrame > span { position: absolute; left: 12px; bottom: 12px; z-index: 1; display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 999px; background: rgba(15,23,42,.82); color: #fff; font: 800 9px var(--studio-font-mono,monospace); letter-spacing: .06em; }
+.visualProfileFacts, .visualProjectActions, .visualGenericHeader > div { min-height: 180px; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: clamp(18px,3vw,30px); border: 1px solid #d8e6f5; border-radius: 14px; background: linear-gradient(135deg,rgba(255,255,255,.96),rgba(239,246,255,.92)); }
+.visualProfileFacts h2 { margin: 0; color: #0f172a; font-family: var(--studio-font-display,var(--studio-font-sans)); font-size: clamp(24px,3vw,34px); letter-spacing: -.03em; }
+.visualEyebrow { display: inline-flex; align-items: center; gap: 6px; color: #2563eb; font: 850 10px var(--studio-font-mono,monospace); letter-spacing: .09em; }
+.visualFactRow, .visualActionRow, .visualMetricStrip, .visualLegend { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.visualFactRow { color: #475569; font-size: 13px; font-weight: 750; }
+.visualFactRow svg { color: #2563eb; }
+.visualActionRow a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 11px; border: 1px solid #bfdbfe; border-radius: 8px; background: #fff; color: #1d4ed8; font-size: 12px; font-weight: 800; text-decoration: none; transition: transform .15s ease, box-shadow .15s ease; }
+.visualActionRow a:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(37,99,235,.14); }
+.visualMetricStrip span, .visualLegend span { padding: 5px 8px; border: 1px solid #d8e6f5; border-radius: 6px; background: rgba(255,255,255,.8); color: #334155; font: 800 10px var(--studio-font-mono,monospace); }
+.visualOrbit, .visualConstellation { overflow: hidden; border: 1px solid #bfdbfe; border-radius: 14px; background: radial-gradient(circle at 50% 50%,rgba(37,99,235,.1),transparent 42%),linear-gradient(135deg,#f8fbff,#eff6ff); }
+.visualOrbit svg, .visualConstellation svg { width: 100%; display: block; }
+.visualOrbit svg { max-height: 290px; }
+.visualConstellation svg { max-height: 350px; }
+.orbitRing { fill: none; stroke: #93c5fd; stroke-width: 1.5; stroke-dasharray: 4 6; animation: orbitSpin 16s linear infinite; transform-origin: 260px 140px; }
+.orbitRingSoft { fill: none; stroke: #dbeafe; stroke-width: 10; }
+.orbitNode circle { fill: #fff; stroke: #2563eb; stroke-width: 1.5; filter: drop-shadow(0 4px 3px rgba(37,99,235,.14)); }
+.orbitNode text { fill: #1e3a8a; font: 800 10px var(--studio-font-mono,monospace); }
+.orbitCoreText { fill: #fff; font: 800 11px var(--studio-font-mono,monospace); letter-spacing: .06em; }
+.visualGenericHeader > img { min-height: 140px; border: 1px solid #bfdbfe; border-radius: 14px; }
+.visualConstellation { padding: 8px; }
+.constellationLine { fill: none; stroke: url(#constellationLine); stroke-width: 2; stroke-dasharray: 5 6; animation: dashMove 3s linear infinite; }
+.constellationCore { fill: #2563eb; filter: drop-shadow(0 7px 6px rgba(37,99,235,.25)); }
+.constellationCoreText { fill: #fff; font: 800 12px var(--studio-font-mono,monospace); }
+.constellationNode circle { fill: #fff; stroke: #0ea5e9; stroke-width: 1.5; }
+.constellationNode text { fill: #0369a1; font: 800 10px var(--studio-font-mono,monospace); }
+.constellationPacket { fill: #22c55e; stroke: #fff; stroke-width: 2; }
+.visualLegend { justify-content: center; padding: 0 8px 8px; }
+.visualRailCard { padding: 16px; border: 1px solid #d8e6f5; border-radius: 14px; background: rgba(255,255,255,.92); box-shadow: 0 7px 20px rgba(37,99,235,.06); }
+.visualRailTopline, .visualRailActions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.visualRailTopline span { display: inline-flex; align-items: center; gap: 6px; color: #2563eb; font: 850 10px var(--studio-font-mono,monospace); letter-spacing: .09em; }
+.visualRailTopline strong { color: #0f172a; font: 850 12px var(--studio-font-mono,monospace); }
+.visualProgressTrack { height: 4px; margin: 18px 0 14px; overflow: hidden; border-radius: 99px; background: #dbeafe; }
+.visualProgressTrack span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#06b6d4,#2563eb); transition: width .25s ease; }
+.visualStepDots { display: flex; align-items: start; justify-content: space-between; color: #94a3b8; }
+.visualStepDots > div { display: grid; gap: 4px; justify-items: center; }
+.visualStepDots span { font: 750 9px var(--studio-font-mono,monospace); }
+.visualStepDots .isVisualActive { color: #2563eb; }
+.visualRailCurrent { margin: 16px 0; color: #0f172a; font-size: 13px; font-weight: 850; line-height: 1.35; }
+.visualRailActions button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; border: 1px solid #bfdbfe; border-radius: 8px; background: #fff; color: #1d4ed8; cursor: pointer; }
+.visualRailActions button:first-child { width: 36px; }
+.visualRailActions button:last-child { flex: 1; background: #2563eb; color: #fff; border-color: #2563eb; font-size: 12px; font-weight: 800; }
+.visualRailActions button:disabled { opacity: .35; cursor: not-allowed; }
+.visualRailMetrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.visualRailMetrics > div { min-height: 74px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 5px; border: 1px solid #d8e6f5; border-radius: 10px; background: rgba(255,255,255,.86); }
+.visualRailMetrics span { color: #64748b; font: 800 8px var(--studio-font-mono,monospace); letter-spacing: .05em; }
+.visualRailMetrics strong { color: #0f172a; font: 850 12px var(--studio-font-mono,monospace); line-height: 1.2; overflow-wrap: anywhere; }
+@keyframes visualPulse { 50% { opacity: .55; transform: scale(1.24); } }
+@keyframes orbitSpin { to { transform: rotate(360deg); } }
+@keyframes dashMove { to { stroke-dashoffset: -44; } }
+@media (max-width: 760px) { .visualProfileGrid, .visualProjectHeader, .visualGenericHeader { grid-template-columns: 1fr; } .visualPortraitCard, .visualImageFrame { min-height: 170px; } .visualProfileFacts, .visualProjectActions, .visualGenericHeader > div { min-height: 0; } }
+
 .canvasToolbar {
   position: absolute;
   top: 14px;

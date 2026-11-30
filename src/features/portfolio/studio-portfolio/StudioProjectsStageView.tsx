@@ -1,4 +1,4 @@
-import { ExternalLink, Github } from "lucide-react";
+import { BookOpen, ExternalLink, Github } from "lucide-react";
 import type { Language } from "@/types";
 import type { PortfolioItem } from "@/data/portfolio-tree.data";
 import type { TheoryConcept } from "@/data/theory-concepts.data";
@@ -18,6 +18,41 @@ interface StudioProjectsStageViewProps {
 }
 
 type ProjectSubSection = "overview" | "modeling" | "results";
+
+const nexusArtifacts = [
+  {
+    href: "https://github.com/VoVanTuTai/logistics-management-system/blob/main/docs/architecture/system-design-summary.md",
+    title: { vi: "Thiết kế kiến trúc hệ thống", en: "System Design Summary" },
+    description: {
+      vi: "Quyền sở hữu dữ liệu, event-driven flow và ranh giới dịch vụ.",
+      en: "Data ownership, event-driven flows, and service boundaries.",
+    },
+  },
+  {
+    href: "https://github.com/VoVanTuTai/logistics-management-system/blob/main/docs/business-sop/order-lifecycle-report.md",
+    title: { vi: "Vòng đời vận đơn", en: "Order Lifecycle" },
+    description: {
+      vi: "Hành trình bưu phẩm qua nhiều hub từ tạo đơn đến giao hàng.",
+      en: "Parcel journey across hubs, from order creation through delivery.",
+    },
+  },
+  {
+    href: "https://github.com/VoVanTuTai/logistics-management-system/blob/main/docs/architecture/diagrams/guest-tracking-mermaid.md",
+    title: { vi: "Sơ đồ sequence tra cứu", en: "Tracking Sequence Diagram" },
+    description: {
+      vi: "Luồng UML tra cứu hành trình, gồm cả nhánh tìm thấy và không tìm thấy đơn.",
+      en: "UML tracking flow, including found and not-found paths.",
+    },
+  },
+  {
+    href: "https://github.com/VoVanTuTai/logistics-management-system/blob/main/docs/architecture/ai-chatbot-service-architecture.md",
+    title: { vi: "Kiến trúc trợ lý AI / RAG", en: "AI / RAG Assistant Architecture" },
+    description: {
+      vi: "Đặc tả kiến trúc chatbot logistics và tích hợp trợ lý.",
+      en: "Architecture and integration notes for the logistics chatbot.",
+    },
+  },
+];
 
 export function StudioProjectsStageView({
   item,
@@ -143,6 +178,83 @@ export function StudioProjectsStageView({
               </a>
             </div>
           </div>
+
+          <section
+            aria-label={lang === "vi" ? "Tài liệu và sơ đồ kỹ thuật" : "Engineering documents and diagrams"}
+            style={{
+              padding: "16px",
+              borderRadius: "10px",
+              background: "#ffffff",
+              border: "1.5px solid #d8e6f5",
+            }}
+          >
+            <h3
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                margin: "0 0 12px",
+                color: "#0f172a",
+                fontSize: "13px",
+                fontFamily: "var(--studio-font-display)",
+              }}
+            >
+              <BookOpen size={15} color="#2563eb" />
+              {lang === "vi" ? "Tài liệu & sơ đồ thiết kế" : "Design Documents & Diagrams"}
+            </h3>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+                gap: "9px",
+              }}
+            >
+              {nexusArtifacts.map((artifact) => (
+                <a
+                  key={artifact.href}
+                  href={artifact.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{
+                    display: "block",
+                    minWidth: 0,
+                    padding: "11px 12px",
+                    borderRadius: "8px",
+                    border: "1px solid #d8e6f5",
+                    background: "#f8fbff",
+                    color: "inherit",
+                    textDecoration: "none",
+                  }}
+                >
+                  <span
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "8px",
+                      color: "#1d4ed8",
+                      fontSize: "12px",
+                      fontWeight: 800,
+                    }}
+                  >
+                    {artifact.title[lang]}
+                    <ExternalLink size={12} aria-hidden="true" />
+                  </span>
+                  <span
+                    style={{
+                      display: "block",
+                      marginTop: "5px",
+                      color: "#475569",
+                      fontSize: "11px",
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    {artifact.description[lang]}
+                  </span>
+                </a>
+              ))}
+            </div>
+          </section>
 
           {/* SUB-SECTION 1.1: TỔNG QUAN & BỐI CẢNH */}
           {nexusSection === "overview" && (

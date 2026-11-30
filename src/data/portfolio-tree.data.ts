@@ -361,18 +361,18 @@ export const portfolioTreeFolders: PortfolioFolder[] = [
             moduleCode: "01",
             category: { vi: "01. Dự Án Tiêu Biểu", en: "01. Featured Projects" },
             title: {
-              vi: "1.3 Vòng Đời Đơn Hàng Chuẩn FSM",
-              en: "1.3 Order Lifecycle FSM",
+              vi: "1.3 Vòng Đời & Ngoại Lệ Đơn Hàng",
+              en: "1.3 Order Lifecycle & Exceptions",
             },
             subtitle: {
-              vi: "Quy chuẩn 7 trạng thái bưu kiện từ tạo đơn, lấy hàng, qua Hub đến giao và thu tiền.",
-              en: "7 parcel states: order creation, pickup, hub sortation, delivery, and COD settlement.",
+              vi: "8 trạng thái chính cùng nhánh tái giao, chuyển hoàn RTO và bồi thường hư hỏng trên một sơ đồ.",
+              en: "8 primary states plus retry, RTO return, and damage compensation in one diagram.",
             },
             time: "8m",
             level: { vi: "Quy trình FSM", en: "FSM Pipeline" },
             iconName: "activity",
             telemetry: [
-              { label: { vi: "MÁY TRẠNG THÁI", en: "STATE ENGINE" }, value: "7 Bước FSM", status: "good" },
+              { label: { vi: "MÁY TRẠNG THÁI", en: "STATE ENGINE" }, value: "8 bước + ngoại lệ", status: "good" },
               { label: { vi: "KIỂM TOÁN LỊCH SỬ", en: "AUDIT TRAIL" }, value: "Ghi log từng bước", status: "good" },
             ],
             steps: [
