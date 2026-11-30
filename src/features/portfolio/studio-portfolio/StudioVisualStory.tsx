@@ -19,6 +19,7 @@ import { BaActivity25dSimulator } from "./simulators/BaActivity25dSimulator";
 import { BaDdd25dSimulator } from "./simulators/BaDdd25dSimulator";
 import { BaErd25dSimulator } from "./simulators/BaErd25dSimulator";
 import { BaLifecycle25dSimulator } from "./simulators/BaLifecycle25dSimulator";
+import { BaSpecialized25dSimulator } from "./simulators/BaSpecialized25dSimulator";
 import { Cab25dSimulator } from "./simulators/Cab25dSimulator";
 import { Nexus25dSimulator } from "./simulators/Nexus25dSimulator";
 import { NexusAiRag25dSimulator } from "./simulators/NexusAiRag25dSimulator";
@@ -162,9 +163,15 @@ export function StudioVisualStory({
 
   const renderBaModel = () => {
     if (item.slug.includes("erd") || item.slug.includes("data")) return <BaErd25dSimulator lang={lang} onSelectConcept={onSelectConcept} />;
-    if (item.slug.includes("ddd") || item.slug.includes("domain")) return <BaDdd25dSimulator lang={lang} />;
-    if (item.slug.includes("lifecycle")) return <BaLifecycle25dSimulator lang={lang} />;
-    return <BaActivity25dSimulator lang={lang} />;
+    if (item.slug.includes("ddd") || item.slug.includes("domain")) return <BaDdd25dSimulator lang={lang} onSelectConcept={onSelectConcept} />;
+    if (item.slug.includes("lifecycle")) return <BaLifecycle25dSimulator lang={lang} onSelectConcept={onSelectConcept} />;
+    if (item.slug.includes("elicitation")) return <BaSpecialized25dSimulator lang={lang} variant="elicitation" onSelectConcept={onSelectConcept} />;
+    if (item.slug.includes("backlog")) return <BaSpecialized25dSimulator lang={lang} variant="backlog" onSelectConcept={onSelectConcept} />;
+    if (item.slug.includes("usecase")) return <BaSpecialized25dSimulator lang={lang} variant="usecase" onSelectConcept={onSelectConcept} />;
+    if (item.slug.includes("sequence")) return <BaSpecialized25dSimulator lang={lang} variant="sequence" onSelectConcept={onSelectConcept} />;
+    if (item.slug === "ba-diagrams-modeling") return <BaSpecialized25dSimulator lang={lang} variant="modeling" onSelectConcept={onSelectConcept} />;
+    if (item.slug === "ky-nang-ba") return <BaSpecialized25dSimulator lang={lang} variant="overview" onSelectConcept={onSelectConcept} />;
+    return <BaActivity25dSimulator lang={lang} onSelectConcept={onSelectConcept} />;
   };
 
   const renderPmModel = () => {

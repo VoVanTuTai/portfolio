@@ -1,275 +1,39 @@
-import { useState } from "react";
-import { GitBranch, Pause, Play, RotateCcw } from "lucide-react";
+import { useEffect, useState } from "react";
+import { GitBranch } from "lucide-react";
 import type { Language } from "@/types";
+import type { TheoryConcept } from "@/data/theory-concepts.data";
+import { BA_PALETTES, BaDiagramFrame, BaSelector, BaSvgDefs, makeBaConcept } from "./BaVisualFrame";
 
-interface BaActivity25dSimulatorProps {
-  lang: Language;
+interface Props { lang: Language; onSelectConcept?: (concept: TheoryConcept) => void }
+
+const roles = [
+  { id:"actor", stereotype:"ACTOR", vi:["Bưu tá","A1 · A6","Khởi tạo và nhận kết quả của use case xác nhận giao hàng.","Activity Partition · external actor","Chụp bằng chứng, xác nhận giao và xử lý phản hồi.","UC-COD-01 / Actor Flow"], en:["Courier","A1 · A6","Starts and receives the outcome of the delivery-confirmation use case.","Activity Partition · external actor","Capture proof, confirm delivery and handle the response.","UC-COD-01 / Actor Flow"] },
+  { id:"boundary", stereotype:"«boundary»", vi:["DeliveryScreen","A2 · A5","Biên giao tiếp nhận input và trình bày kết quả; không chứa luật nghiệp vụ.","BCE Boundary · input/output contract","Kiểm tra định dạng, tạo command và hiển thị trạng thái.","DeliveryCommand DTO"], en:["DeliveryScreen","A2 · A5","Interaction boundary receives input and presents results without business rules.","BCE Boundary · input/output contract","Validate format, create a command and display status.","DeliveryCommand DTO"] },
+  { id:"control", stereotype:"«control»", vi:["DeliveryControl","A3 · D1","Điều phối use case, kiểm tra guard và quyết định nhánh xử lý.","BCE Control · use-case orchestration","Kiểm tra quyền, idempotency và invariant trước khi ghi.","Decision D1 + Service Contract"], en:["DeliveryControl","A3 · D1","Orchestrates the use case, evaluates guards and chooses the processing path.","BCE Control · use-case orchestration","Check authorization, idempotency and invariants before writes.","Decision D1 + Service Contract"] },
+  { id:"entity", stereotype:"«entity»", vi:["Parcel + COD","A4 · OBJECT","Lưu trạng thái miền bền vững, bằng chứng giao và khoản COD cần đối soát.","BCE Entity · domain state · object flow","Chuyển Parcel sang Delivered và tạo một CODReceivable có audit.","Parcel / DeliveryProof / CODReceivable"], en:["Parcel + COD","A4 · OBJECT","Keeps durable domain state, delivery proof and the reconcilable COD item.","BCE Entity · domain state · object flow","Move Parcel to Delivered and create one audited CODReceivable.","Parcel / DeliveryProof / CODReceivable"] },
+] as const;
+
+const mainPath = "M55 82H175C210 82 210 162 250 162H350C390 162 390 244 430 244H555C600 244 600 334 642 334H760C798 334 798 162 830 162V82H858";
+const duplicatePath = "M55 82H175C210 82 210 162 250 162H350C390 162 390 244 430 244H548C585 244 585 162 625 162H760C798 162 798 82 830 82H858";
+
+function Action({x,y,w,label,code,color,active,onClick}:{x:number;y:number;w:number;label:string;code:string;color:string;active:boolean;onClick:()=>void}) {
+  return <g onClick={onClick} style={{cursor:"pointer"}} filter="url(#baSharedShadow)"><rect x={x} y={y} width={w} height="44" rx="14" fill={active?`${color}18`:"#fff"} stroke={active?color:"#284b70"} strokeWidth={active?2.6:1.6}/><text x={x+12} y={y+18} fill={color} fontFamily="var(--studio-font-mono,monospace)" fontWeight="900" fontSize="7.5">{code}</text><text x={x+12} y={y+34} fill="#173b63" fontWeight="850" fontSize="9">{label}</text></g>;
 }
 
-export function BaActivity25dSimulator({ lang }: BaActivity25dSimulatorProps) {
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [isDuplicate, setIsDuplicate] = useState(false);
-
-  return (
-    <div
-      style={{
-        borderRadius: "14px",
-        border: "1.5px solid #bfdbfe",
-        background: "#ffffff",
-        overflow: "hidden",
-        boxShadow: "0 4px 16px rgba(15, 23, 42, 0.05)",
-      }}
-    >
-      {/* 1. Control Header */}
-      <div
-        style={{
-          padding: "12px 18px",
-          background: "linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%)",
-          borderBottom: "1.5px solid #d8e6f5",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
-          gap: "12px",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <button
-            type="button"
-            onClick={() => setIsPlaying((p) => !p)}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "5px",
-              padding: "6px 14px",
-              borderRadius: "7px",
-              background: isPlaying ? "#2563eb" : "#059669",
-              color: "#ffffff",
-              fontSize: "11.5px",
-              fontWeight: 800,
-              border: "none",
-              cursor: "pointer",
-              boxShadow: "1.5px 2px 0 #0f172a",
-            }}
-          >
-            {isPlaying ? <Pause size={12} /> : <Play size={12} />}
-            <span>{isPlaying ? (lang === "vi" ? "Tạm Dừng" : "Pause") : (lang === "vi" ? "Tiếp Tục" : "Resume")}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsDuplicate(false)}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "4px",
-              padding: "6px 10px",
-              borderRadius: "7px",
-              background: "#ffffff",
-              color: "#475569",
-              fontSize: "11.5px",
-              fontWeight: 750,
-              border: "1px solid #cbd5e1",
-              cursor: "pointer",
-            }}
-          >
-            <RotateCcw size={12} />
-            <span>{lang === "vi" ? "Đặt lại" : "Reset"}</span>
-          </button>
-        </div>
-
-        {/* Branch Toggle */}
-        <button
-          type="button"
-          onClick={() => setIsDuplicate((d) => !d)}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "5px",
-            padding: "6px 12px",
-            borderRadius: "7px",
-            background: isDuplicate ? "#fee2e2" : "#f0fdf4",
-            color: isDuplicate ? "#dc2626" : "#16a34a",
-            fontSize: "11.5px",
-            fontWeight: 800,
-            border: isDuplicate ? "1.5px solid #fca5a5" : "1.5px solid #86efac",
-            cursor: "pointer",
-          }}
-        >
-          <GitBranch size={13} color={isDuplicate ? "#dc2626" : "#16a34a"} />
-          <span>{isDuplicate ? (lang === "vi" ? "Kịch Bản: Quét Trùng Đơn (409 Conflict)" : "Exception: Duplicate Scan (409)") : (lang === "vi" ? "Kịch Bản: Quét Thành Công (200 OK)" : "Main Flow: Success (200 OK)")}</span>
-        </button>
-      </div>
-
-      {/* 2. Status Strip */}
-      <div
-        style={{
-          padding: "8px 18px",
-          background: isDuplicate ? "#fff1f2" : "#f8fafc",
-          borderBottom: "1px solid #e2e8f0",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          fontSize: "11.5px",
-          fontFamily: "var(--font-mono, monospace)",
-          flexWrap: "wrap",
-          gap: "8px",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <span
-            style={{
-              width: "8px",
-              height: "8px",
-              borderRadius: "50%",
-              background: isDuplicate ? "#dc2626" : "#16a34a",
-              display: "inline-block",
-            }}
-          />
-          <strong style={{ color: "#0f172a" }}>
-            {isDuplicate
-              ? "NGOẠI LỆ 4B: Redis phát hiện Idempotency-Key trùng -> Chặn đứng ghi đè, trả về 409 Conflict"
-              : "LUỒNG CHÍNH 1.0: Quét mã QR -> Khóa Redis OK -> Máy trạng thái Camunda cập nhật -> Ghi nhận DB"}
-          </strong>
-        </div>
-
-        <div style={{ display: "flex", gap: "14px" }}>
-          <span>SWIMLANES: <strong style={{ color: "#2563eb" }}>4 Làn Trách Nhiệm</strong></span>
-          <span>BẢO ĐẢM: <strong style={{ color: "#16a34a" }}>Idempotency 100%</strong></span>
-        </div>
-      </div>
-
-      {/* 3. 2.5D Isometric Swimlanes SVG Engine */}
-      <div
-        style={{
-          padding: "16px 10px",
-          background: "linear-gradient(135deg, #f8fbff 0%, #ffffff 50%, #eff6ff 100%)",
-          overflowX: "auto",
-        }}
-      >
-        <svg
-          viewBox="0 0 760 360"
-          style={{ width: "100%", minWidth: "680px", height: "auto", display: "block" }}
-          aria-label="Sơ đồ 2.5D Activity Swimlane"
-        >
-          <defs>
-            <filter id="actShadow" x="-20%" y="-20%" width="150%" height="150%">
-              <feDropShadow dx="2" dy="3.5" stdDeviation="0" floodColor="#0f172a" floodOpacity="0.8" />
-            </filter>
-          </defs>
-
-          {/* 4 ISOMETRIC SWIMLANES FLOORS */}
-          {/* Lane 1: Shipper / Courier */}
-          <polygon points="60,60 220,20 220,300 60,340" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.2" />
-          <text x="140" y="45" textAnchor="middle" fontFamily="var(--studio-font-mono)" fontSize="10" fontWeight="850" fill="#475569">
-            LÀN 1: TÀI XẾ (SHIPPER)
-          </text>
-
-          {/* Lane 2: Mobile Courier App */}
-          <polygon points="220,20 380,-20 380,260 220,300" fill="#eff6ff" stroke="#bfdbfe" strokeWidth="1.2" />
-          <text x="300" y="5" textAnchor="middle" fontFamily="var(--studio-font-mono)" fontSize="10" fontWeight="850" fill="#1d4ed8">
-            LÀN 2: COURIER APP
-          </text>
-
-          {/* Lane 3: Gateway & Redis */}
-          <polygon points="380,-20 540,-60 540,220 380,260" fill="#faf5ff" stroke="#ddd6fe" strokeWidth="1.2" />
-          <text x="460" y="-35" textAnchor="middle" fontFamily="var(--studio-font-mono)" fontSize="10" fontWeight="850" fill="#7c3aed">
-            LÀN 3: GATEWAY & REDIS
-          </text>
-
-          {/* Lane 4: Camunda & PostgreSQL */}
-          <polygon points="540,-60 700,-100 700,180 540,220" fill="#f0fdf4" stroke="#bbf7d0" strokeWidth="1.2" />
-          <text x="620" y="-75" textAnchor="middle" fontFamily="var(--studio-font-mono)" fontSize="10" fontWeight="850" fill="#15803d">
-            LÀN 4: CAMUNDA & DB
-          </text>
-
-          {/* STEPS AS 2.5D ELEVATED NODES */}
-          {/* Step 1: Quét mã QR (Lane 1) */}
-          <g transform="translate(140, 110)">
-            <rect x="-55" y="-18" width="110" height="36" rx="6" fill="#ffffff" stroke="#475569" strokeWidth="1.6" filter="url(#actShadow)" />
-            <text x="0" y="4" textAnchor="middle" fontFamily="var(--studio-font-mono)" fontSize="9" fontWeight="850" fill="#0f172a">
-              Quét Mã QR Vận Đơn
-            </text>
-          </g>
-
-          {/* Step 2: Sinh Idempotency Key (Lane 2) */}
-          <g transform="translate(300, 140)">
-            <rect x="-65" y="-18" width="130" height="36" rx="6" fill="#ffffff" stroke="#2563eb" strokeWidth="1.6" filter="url(#actShadow)" />
-            <text x="0" y="-1" textAnchor="middle" fontFamily="var(--studio-font-mono)" fontSize="8.5" fontWeight="850" fill="#1e40af">
-              Sinh Idempotency-Key
-            </text>
-            <text x="0" y="11" textAnchor="middle" fontFamily="var(--studio-font-mono)" fontSize="7.5" fontWeight="750" fill="#2563eb">
-              UUIDv4 + GPS Tọa Độ
-            </text>
-          </g>
-
-          {/* Step 3: Kiểm tra Redis Lock (Lane 3 - Decision Diamond) */}
-          <g transform="translate(460, 160)">
-            <polygon points="0,-22 36,0 0,22 -36,0" fill={isDuplicate ? "#fee2e2" : "#fef3c7"} stroke={isDuplicate ? "#dc2626" : "#d97706"} strokeWidth="2" filter="url(#actShadow)" />
-            <text x="0" y="3" textAnchor="middle" fontFamily="var(--studio-font-mono)" fontSize="8" fontWeight="850" fill="#78350f">
-              Khóa Trùng?
-            </text>
-          </g>
-
-          {/* Path Branch Success vs Error */}
-          {isDuplicate ? (
-            /* Error branch: Return 409 Conflict */
-            <g transform="translate(460, 240)">
-              <rect x="-60" y="-18" width="120" height="36" rx="6" fill="#fef2f2" stroke="#dc2626" strokeWidth="1.6" filter="url(#actShadow)" />
-              <text x="0" y="4" textAnchor="middle" fontFamily="var(--studio-font-mono)" fontSize="8.5" fontWeight="850" fill="#991b1b">
-                409 Trùng Đơn (Cache)
-              </text>
-            </g>
-          ) : (
-            /* Success branch: Camunda BPMN (Lane 4) */
-            <g transform="translate(620, 170)">
-              <rect x="-65" y="-18" width="130" height="36" rx="6" fill="#f0fdf4" stroke="#16a34a" strokeWidth="1.6" filter="url(#actShadow)" />
-              <text x="0" y="-1" textAnchor="middle" fontFamily="var(--studio-font-mono)" fontSize="8.5" fontWeight="850" fill="#14532d">
-                Camunda {"->"} HUB_ARRIVED
-              </text>
-              <text x="0" y="11" textAnchor="middle" fontFamily="var(--studio-font-mono)" fontSize="7.5" fontWeight="750" fill="#15803d">
-                Ghi Log & Update 3NF
-              </text>
-            </g>
-          )}
-
-          {/* Animated Connecting Paths */}
-          <path d="M 140,130 L 235,140" fill="none" stroke="#2563eb" strokeWidth="2" markerEnd="url(#actArrow)" />
-          <path d="M 365,140 L 424,160" fill="none" stroke="#7c3aed" strokeWidth="2" />
-          {isDuplicate ? (
-            <path d="M 460,182 L 460,222" fill="none" stroke="#dc2626" strokeWidth="2" strokeDasharray="3 3" />
-          ) : (
-            <path d="M 496,160 L 555,170" fill="none" stroke="#16a34a" strokeWidth="2" />
-          )}
-
-          {/* ANIMATED TOKEN */}
-          {isPlaying && (
-            <circle r="5" fill={isDuplicate ? "#dc2626" : "#2563eb"} stroke="#ffffff" strokeWidth="1.8">
-              <animateMotion
-                path={
-                  isDuplicate
-                    ? "M 140,110 L 300,140 L 460,160 L 460,240"
-                    : "M 140,110 L 300,140 L 460,160 L 620,170"
-                }
-                dur="2.4s"
-                repeatCount="indefinite"
-              />
-            </circle>
-          )}
-        </svg>
-      </div>
-
-      {/* 4. Specification Footer */}
-      <div style={{ padding: "16px 20px", background: "#ffffff", borderTop: "1.5px solid #d8e6f5" }}>
-        <strong style={{ fontSize: "13px", color: "#0f172a", display: "block", marginBottom: "4px" }}>
-          Phân Tích Nghiệp Vụ Của Senior IT BA:
-        </strong>
-        <p style={{ margin: 0, fontSize: "12.5px", color: "#475569", lineHeight: 1.6 }}>
-          Sơ đồ Activity Swimlanes phân định rạch ròi ranh giới giữa tầng Client, tầng Gateway, tầng Quản lý đồng thời và tầng Cơ sở dữ liệu. Bằng cách chặn đứng các yêu cầu quét trùng lặp ngay tại Làn 3 (Redis), hệ thống bảo vệ Làn 4 (PostgreSQL) khỏi tải đột biến và loại bỏ 100% rủi ro tạo 2 hóa đơn thu hộ COD trùng nhau.
-        </p>
-      </div>
-    </div>
-  );
+export function BaActivity25dSimulator({ lang, onSelectConcept }: Props) {
+  const [active,setActive]=useState(0); const [playing,setPlaying]=useState(true); const [duplicate,setDuplicate]=useState(false);
+  const select=(index:number)=>{setActive(index);const role=roles[index];onSelectConcept?.(makeBaConcept({id:`ba-activity-${role.id}`,titleVi:role.vi[0],titleEn:role.en[0],leadVi:role.vi[2],leadEn:role.en[2],knowledgeVi:role.vi[3],knowledgeEn:role.en[3],practiceVi:role.vi[4],practiceEn:role.en[4],artifact:role.vi[5],standard:"OMG UML 2.5.1 · Activity Semantics · BCE Traceability"}));};
+  useEffect(()=>{select(active);},[lang]);
+  const current=roles[active][lang]; const path=duplicate?duplicatePath:mainPath;
+  return <BaDiagramFrame lang={lang} title="ACTIVITY · UC-COD-01 CONFIRM DELIVERY" subtitle={lang==="vi"?"Control flow và object flow xuyên Actor–Boundary–Control–Entity.":"Control and object flows across Actor–Boundary–Control–Entity."} playing={playing} onToggle={()=>setPlaying(v=>!v)} onReset={()=>{setDuplicate(false);select(0)}} accent={duplicate?"#dc2626":BA_PALETTES[active].accent} narrative={duplicate?(lang==="vi"?"Guard [key đã tồn tại] kết thúc an toàn, không tạo CODReceivable thứ hai.":"Guard [key exists] terminates safely without creating a second CODReceivable."):current[2]} artifact={duplicate?"D1 [duplicate]":current[5]} theory={{standard:"OMG UML 2.5.1 · Activity",principle:"Partition · Token · Decision/Merge · Object Flow",evidence:"A1–A6 · D1 · DeliveryCommand · CODReceivable"}} selectors={<><BaSelector active={!duplicate} label="MAIN SUCCESS" color="#059669" onClick={()=>setDuplicate(false)}/><button type="button" onClick={()=>setDuplicate(v=>!v)} style={{display:"inline-flex",alignItems:"center",gap:5,border:`1.4px solid ${duplicate?"#dc2626":"#c9d9e8"}`,borderRadius:8,background:duplicate?"#fff1f2":"#fff",color:duplicate?"#dc2626":"#526b82",padding:"5px 8px",fontSize:10,fontWeight:850,cursor:"pointer"}}><GitBranch size={12}/>D1 · [KEY EXISTS]</button>{roles.map((role,index)=><BaSelector key={role.id} active={active===index} label={role.stereotype} color={BA_PALETTES[index].accent} onClick={()=>select(index)}/>)}</>}>
+    <svg viewBox="0 0 900 420" style={{display:"block",width:"100%"}} role="img" aria-label="UML activity diagram with BCE partitions"><BaSvgDefs/><defs><marker id="activityArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#315779"/></marker></defs>
+      {roles.map((role,index)=><g key={role.id} onClick={()=>select(index)} style={{cursor:"pointer"}}><rect x="14" y={18+index*96} width="872" height="90" fill={active===index?BA_PALETTES[index].top:index%2?"#f8fbff":"#fff"} stroke={active===index?BA_PALETTES[index].accent:"#c9d9e8"} strokeWidth={active===index?2:1}/><rect x="14" y={18+index*96} width="132" height="90" fill={BA_PALETTES[index].top} stroke="#b8cee5"/><text x="30" y={48+index*96} fill={BA_PALETTES[index].accent} fontFamily="var(--studio-font-mono,monospace)" fontWeight="900" fontSize="8">{role.stereotype}</text><text x="30" y={68+index*96} fill="#173b63" fontWeight="900" fontSize="10">{role[lang][0]}</text></g>)}
+      <path d={path} fill="none" stroke="transparent"/>{(duplicate?["M64 82H78","M190 77C216 77 210 157 232 157","M368 157C394 157 390 239 410 239","M556 239H566","M610 244C610 190 612 157 625 157","M770 157C800 157 798 77 775 77","M845 77H858"]:["M64 82H78","M190 77C216 77 210 157 232 157","M368 157C394 157 390 239 410 239","M556 239H566","M610 244C620 244 615 329 625 329","M785 329C810 329 800 157 770 157","M770 157C800 157 798 77 775 77","M845 77H858"]).map(edge=><path key={edge} d={edge} fill="none" stroke={duplicate?"#dc2626":"#315779"} strokeWidth="2" markerEnd="url(#activityArrow)"/>)}<circle cx="55" cy="82" r="9" fill="#173b63"/><circle cx="858" cy="82" r="11" fill="#fff" stroke="#173b63" strokeWidth="2.5"/><circle cx="858" cy="82" r="5" fill="#173b63"/>
+      <Action x={78} y={55} w={112} label={lang==="vi"?"Chụp bằng chứng":"Capture proof"} code="A1" color={BA_PALETTES[0].accent} active={active===0} onClick={()=>select(0)}/><Action x={232} y={135} w={136} label={lang==="vi"?"Tạo command":"Build command"} code="A2 · DeliveryCommand" color={BA_PALETTES[1].accent} active={active===1} onClick={()=>select(1)}/><Action x={410} y={217} w={146} label={lang==="vi"?"Kiểm tra guard":"Evaluate guards"} code="A3 · CONTROL" color={BA_PALETTES[2].accent} active={active===2} onClick={()=>select(2)}/>
+      <g transform="translate(588 244) rotate(45)" onClick={()=>select(2)} style={{cursor:"pointer"}}><rect x="-15" y="-15" width="30" height="30" fill="#fff" stroke={duplicate?"#dc2626":"#059669"} strokeWidth="2.5"/></g><text x="588" y="282" textAnchor="middle" fill={duplicate?"#dc2626":"#526b82"} fontFamily="var(--studio-font-mono,monospace)" fontWeight="850" fontSize="7.5">D1 · KEY EXISTS?</text>
+      {!duplicate&&<><Action x={625} y={307} w={160} label={lang==="vi"?"Ghi trạng thái + COD":"Persist state + COD"} code="A4 · OBJECT FLOW" color={BA_PALETTES[3].accent} active={active===3} onClick={()=>select(3)}/><rect x="795" y="318" width="76" height="30" rx="4" fill="#fff" stroke="#7c3aed"/><text x="833" y="337" textAnchor="middle" fill="#7c3aed" fontWeight="900" fontSize="7">CODReceivable</text></>}
+      <Action x={625} y={135} w={145} label={duplicate?(lang==="vi"?"Trả kết quả cũ":"Return cached"):(lang==="vi"?"Hiển thị thành công":"Show success")} code={duplicate?"A5 · MERGE":"A5 · RESPONSE"} color={duplicate?"#dc2626":BA_PALETTES[1].accent} active={active===1} onClick={()=>select(1)}/><Action x={775} y={55} w={70} label="Done" code="A6" color={BA_PALETTES[0].accent} active={active===0} onClick={()=>select(0)}/><rect x="378" y="139" width="91" height="25" rx="4" fill="#fff" stroke="#0891b2"/><text x="424" y="151" textAnchor="middle" fill="#0891b2" fontFamily="var(--studio-font-mono,monospace)" fontWeight="900" fontSize="6.5">«object»</text><text x="424" y="160" textAnchor="middle" fill="#0891b2" fontWeight="900" fontSize="6.8">DeliveryCommand</text><path d="M368 151H378M424 164V207H440V217" fill="none" stroke="#0891b2" strokeWidth="1.5" markerEnd="url(#activityArrow)"/>
+      {playing&&<circle r="6.5" fill={duplicate?"#ef4444":"#f59e0b"} stroke="#fff" strokeWidth="2" filter="url(#baSharedGlow)"><animateMotion dur="5.2s" repeatCount="indefinite" path={path}/></circle>}
+    </svg>
+  </BaDiagramFrame>;
 }
-
-export default BaActivity25dSimulator;

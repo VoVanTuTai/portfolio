@@ -98,7 +98,7 @@ export function Portfolio3ColumnSidebar({
       "item-nexus": true,
       "item-cab": true,
       "item-tourist": true,
-      "item-ba-diagrams": true,
+      "item-ba-skills": true,
       "item-dev-modern": true,
     };
     for (const folder of folders) {
